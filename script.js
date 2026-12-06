@@ -2,16 +2,7 @@
 
 const BUTTON_TEXT = "Preview";
 const PAGE_SIZE = 10;                 // একবারে কয়টা কার্ড আসবে (Load More চাপলে আরও এতগুলো)
-const SHOTS_DIR = "assets/shots/";    // স্ক্রিনশট ছবির ফোল্ডার (make_shots.py এখানে সেভ করে)
-
-// লিঙ্ক থেকে ফাইলের নাম বানানোর নিয়ম — make_shots.py-র slugify-র সাথে হুবহু এক
-function slugify(url) {
-  return url.trim().toLowerCase()
-    .replace(/^https?:\/\//, "")
-    .replace(/^www\./, "")
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
-}
+const IMAGES_DIR = "assets/images/"; // কার্ডের ছবির ফোল্ডার
 
 const categoryList = document.getElementById("category-list");
 const grid = document.getElementById("project-grid");
@@ -66,7 +57,7 @@ function renderNextBatch() {
     card.style.animationDelay = (i * 0.05) + "s";
     card.innerHTML = `
       <div class="thumb">
-        <img src="${SHOTS_DIR}${slugify(p.link)}.webp" alt="" loading="lazy" decoding="async">
+        <img src="${IMAGES_DIR}${p.image}" alt="" loading="lazy" decoding="async">
       </div>
       <button type="button" class="btn">${BUTTON_TEXT}</button>
     `;

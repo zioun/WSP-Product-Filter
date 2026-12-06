@@ -144,9 +144,14 @@ body {
   height: 880px;
   border: 0;
   background: #fff;
+  transform: scale(var(--scale, .2));
   transform-origin: 0 0;
   pointer-events: none;
+  opacity: 0;
+  transition: opacity .5s ease;
 }
+.thumb.loaded iframe { opacity: 1; }
+.thumb.loaded { animation: none; background: #fff; }
 /* স্ক্রল/ক্লিক আটকাতে উপরে একটা স্তর + হোভার ইফেক্ট */
 .thumb::after {
   content: "";
@@ -335,3 +340,49 @@ body {
   .modal-window { border-radius: 0; }
   .device-switch { display: none; }
 }
+
+/* ---------- Load More ---------- */
+.load-more-wrap { display: flex; justify-content: center; padding: 28px 0 8px; }
+.load-more-wrap[hidden] { display: none; }
+.load-more {
+  font-family: inherit;
+  font-size: 14.5px;
+  font-weight: 600;
+  padding: 11px 34px;
+  color: #fff;
+  background: var(--secondary);
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all .25s ease;
+}
+.load-more:hover {
+  background: var(--grad);
+  transform: translateY(-2px);
+  box-shadow: 0 10px 22px rgba(245,48,95,.30);
+}
+
+/* ---------- Card loading indicator ---------- */
+.thumb-status {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--secondary);
+  opacity: .45;                          /* লাইনে অপেক্ষায় */
+  transition: opacity .3s;
+}
+.thumb-status .ring {
+  width: 38px; height: 38px;
+  border: 4px solid rgba(33,3,64,.10);
+  border-top-color: var(--primary);
+  border-radius: 50%;
+}
+.thumb.loading .thumb-status { opacity: 1; }             /* এখন লোড হচ্ছে */
+.thumb.loading .thumb-status .ring { animation: spin .8s linear infinite; }

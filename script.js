@@ -1,6 +1,9 @@
 // ডাটা json.js ফাইলে আছে (index.html-এ এই ফাইলের আগে লোড হয়)
 
 const BUTTON_TEXT = "Preview";
+const PAGE_SIZE = 10;        // একবারে কয়টা কার্ড আসবে (Load More চাপলে আরও এতগুলো)
+const FRAME_TIMEOUT = 15000; // ধীর নেটে একটা ফ্রেমের জন্য সর্বোচ্চ এত মিলিসেকেন্ড অপেক্ষা, তারপর পরেরটা শুরু
+const FRAME_GAP = 150;       // এক ফ্রেম লোড হওয়ার পর পরেরটা শুরুর আগে বিরতি (ms)
 const DESKTOP_WIDTH = 1280; // কার্ডের আইফ্রেম এই প্রস্থে রেন্ডার হয়ে ছোট হয়ে দেখায়
 
 const categoryList = document.getElementById("category-list");
@@ -30,39 +33,110 @@ function renderCategories(active) {
 /* ---------- Cards ---------- */
 const resizer = new ResizeObserver(entries => {
   entries.forEach(({ target, contentRect }) => {
-    const frame = target.querySelector("iframe");
-    if (frame) frame.style.transform = `scale(${contentRect.width / DESKTOP_WIDTH})`;
+    target.style.setProperty("--scale", contentRect.width / DESKTOP_WIDTH);
   });
 });
 
+const loadMoreWrap = document.getElementById("load-more-wrap");
+const loadMoreBtn = document.getElementById("load-more");
+
+let currentList = [];
+let shown = 0;
+let queue = [];
+let session = 0; // ক্যাটাগরি বদলালে পুরনো লোডিং বাতিল করতে
+
 function renderProjects(category) {
-  const list = category === "All"
+  currentList = category === "All"
     ? projects
     : projects.filter(p => p.category === category);
 
   titleEl.textContent = category;
-  countEl.textContent = list.length + (list.length === 1 ? " project" : " projects");
+  countEl.textContent = currentList.length + (currentList.length === 1 ? " project" : " projects");
 
+  session++;
+  queue = [];
+  shown = 0;
   resizer.disconnect();
   grid.innerHTML = "";
+  loadMoreWrap.hidden = true;
 
-  list.forEach((p, i) => {
+  renderNextBatch();
+}
+
+function renderNextBatch() {
+  const batch = currentList.slice(shown, shown + PAGE_SIZE);
+  loadMoreWrap.hidden = true;
+
+  batch.forEach((p, i) => {
     const card = document.createElement("div");
     card.className = "card";
     card.style.animationDelay = (i * 0.05) + "s";
     card.innerHTML = `
       <div class="thumb">
-        <iframe src="${p.link}" loading="lazy" tabindex="-1" scrolling="no"
-                sandbox="allow-scripts allow-same-origin" title="Preview"></iframe>
+        <div class="thumb-status"><i class="ring"></i><span>Waiting…</span></div>
       </div>
       <button type="button" class="btn">${BUTTON_TEXT}</button>
     `;
     card.querySelector(".btn").addEventListener("click", () => openModal(p.link));
     card.querySelector(".thumb").addEventListener("click", () => openModal(p.link));
     grid.appendChild(card);
-    resizer.observe(card.querySelector(".thumb"));
+
+    const thumb = card.querySelector(".thumb");
+    resizer.observe(thumb);
+    queue.push({ thumb, url: p.link });
   });
+
+  shown += batch.length;
+  loadQueue(session);
 }
+
+// একটার পর একটা ফ্রেম লোড — আগেরটা শেষ (বা টাইমআউট) হলে তবেই পরেরটা
+function loadQueue(id) {
+  if (id !== session) return;
+
+  const item = queue.shift();
+  if (!item) { showLoadMore(); return; }
+
+  const { thumb, url } = item;
+  const status = thumb.querySelector(".thumb-status");
+  thumb.classList.add("loading");
+  status.querySelector("span").textContent = "Loading…";
+
+  let done = false;
+  const next = () => {
+    if (done) return;
+    done = true;
+    clearTimeout(timer);
+    setTimeout(() => loadQueue(id), FRAME_GAP);
+  };
+  const timer = setTimeout(next, FRAME_TIMEOUT);
+
+  // iframe এখনই তৈরি হয় (আগে নয়), তাই খালি পেজের ভুয়া load ইভেন্ট আসে না
+  const frame = document.createElement("iframe");
+  frame.setAttribute("tabindex", "-1");
+  frame.setAttribute("scrolling", "no");
+  frame.setAttribute("sandbox", "allow-scripts allow-same-origin");
+  frame.title = "Preview";
+  frame.addEventListener("load", () => {
+    thumb.classList.remove("loading");
+    thumb.classList.add("loaded");
+    status.remove();
+    next();
+  }, { once: true });
+  frame.addEventListener("error", next, { once: true });
+  frame.src = url;
+  thumb.appendChild(frame);
+}
+
+function showLoadMore() {
+  const left = currentList.length - shown;
+  if (left > 0) {
+    loadMoreBtn.textContent = "Load More";
+    loadMoreWrap.hidden = false;
+  }
+}
+
+loadMoreBtn.addEventListener("click", renderNextBatch);
 
 /* ---------- Popup ---------- */
 const modal = document.getElementById("modal");

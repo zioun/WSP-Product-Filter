@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Project Showcase</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <!-- লোগো: assets/logo.png এর জায়গায় নিজের ইমেজ বসান -->
+      <a class="logo" href="#"><img src="assets/WSP.svg" alt="Logo"></a>
+
+      <p class="side-label">Categories</p>
+      <ul id="category-list"></ul>
+    </aside>
+
+    <main class="content">
+      <header class="content-head">
+        <h1 id="current-title">All</h1>
+        <span id="current-count" class="count-badge"></span>
+      </header>
+      <div id="project-grid" class="grid"></div>
+    </main>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

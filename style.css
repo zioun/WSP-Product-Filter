@@ -136,22 +136,27 @@ body {
   background-size: 200% 100%;
   animation: shimmer 1.6s linear infinite;
 }
-/* আইফ্রেম ১২৮০px প্রস্থে রেন্ডার হয়, JS তাকে কার্ডের মাপে ছোট করে */
-.thumb iframe {
+.thumb img {
   position: absolute;
-  top: 0; left: 0;
-  width: 1280px;
-  height: 880px;
-  border: 0;
-  background: #fff;
-  transform: scale(var(--scale, .2));
-  transform-origin: 0 0;
-  pointer-events: none;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
   opacity: 0;
-  transition: opacity .5s ease;
+  transition: opacity .4s ease, transform .5s ease;
 }
-.thumb.loaded iframe { opacity: 1; }
+.thumb.loaded img { opacity: 1; }
 .thumb.loaded { animation: none; background: #fff; }
+.card:hover .thumb img { transform: scale(1.04); }
+/* ছবি না পাওয়া গেলে */
+.thumb.missing { animation: none; background: #f3eef6; }
+.thumb.missing::before {
+  content: "No preview image";
+  position: absolute; inset: 0;
+  display: grid; place-items: center;
+  font-size: 12.5px; font-weight: 600; color: var(--muted);
+}
 /* স্ক্রল/ক্লিক আটকাতে উপরে একটা স্তর + হোভার ইফেক্ট */
 .thumb::after {
   content: "";
@@ -361,28 +366,3 @@ body {
   transform: translateY(-2px);
   box-shadow: 0 10px 22px rgba(245,48,95,.30);
 }
-
-/* ---------- Card loading indicator ---------- */
-.thumb-status {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  font-size: 12.5px;
-  font-weight: 600;
-  color: var(--secondary);
-  opacity: .45;                          /* লাইনে অপেক্ষায় */
-  transition: opacity .3s;
-}
-.thumb-status .ring {
-  width: 38px; height: 38px;
-  border: 4px solid rgba(33,3,64,.10);
-  border-top-color: var(--primary);
-  border-radius: 50%;
-}
-.thumb.loading .thumb-status { opacity: 1; }             /* এখন লোড হচ্ছে */
-.thumb.loading .thumb-status .ring { animation: spin .8s linear infinite; }
